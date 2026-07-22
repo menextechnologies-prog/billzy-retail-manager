@@ -1,0 +1,94 @@
+openapi: 3.0.0
+info:
+  title: SaaS Retail Shop Management System API
+  description: API specification for the Retail Management platform.
+  version: 1.0.0
+
+servers:
+  - url: /api/v1
+    description: Main API Gateway
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+
+paths:
+  /products:
+    get:
+      summary: Get all products
+      description: Retrieve a list of products with optional filtering by category or shop_id.
+      responses:
+        '200':
+          description: A list of products
+    post:
+      summary: Create a new product
+      responses:
+        '201':
+          description: Product created successfully
+
+  /inventory:
+    get:
+      summary: Get inventory levels
+      parameters:
+        - name: shop_id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Inventory levels for the specified shop
+
+  /invoices:
+    post:
+      summary: Create a new invoice (Billing/POS)
+      description: Submit a new sale transaction. Deducts inventory and updates ledgers.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                shop_id:
+                  type: integer
+                customer_id:
+                  type: integer
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id:
+                        type: integer
+                      quantity:
+                        type: integer
+                payment_method:
+                  type: string
+                discount:
+                  type: number
+      responses:
+        '201':
+          description: Invoice created successfully
+
+  /analytics/dashboard:
+    get:
+      summary: Get dashboard metrics
+      description: Retrieves key metrics like total sales, profit margins, and low stock items.
+      responses:
+        '200':
+          description: Dashboard data object
+
+  /ai/recommendations/inventory:
+    get:
+      summary: Get AI-driven inventory recommendations
+      description: Returns prescriptive analytics for reordering stock based on sales velocity.
+      responses:
+        '200':
+          description: List of recommended reorder quantities
